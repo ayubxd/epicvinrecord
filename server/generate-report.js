@@ -357,6 +357,28 @@ function isVehicleCheckBrand(payload) {
   return /^vehicle\s*check$/i.test(raw) || /^vehiclecheck$/i.test(raw)
 }
 
+function isRegXtractBrand(payload) {
+  const raw = String(
+    payload.brandName || payload.brand || payload.reportBrand || ''
+  ).trim()
+  return /^regxtract$/i.test(raw)
+}
+
+function regXtractLogoDataUri() {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="96" viewBox="0 0 520 96">' +
+    '<rect x="4" y="10" width="76" height="76" rx="16" fill="#082f49"/>' +
+    '<circle cx="37" cy="43" r="16" fill="none" stroke="#ffffff" stroke-width="6"/>' +
+    '<path d="M49 55 L64 70" stroke="#ffd500" stroke-width="7" stroke-linecap="round"/>' +
+    '<path d="M30 43 l5 5 l10 -11" fill="none" stroke="#ffd500" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<text x="96" y="56" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="700">' +
+    '<tspan fill="#082f49">Reg</tspan><tspan fill="#0284c7">X</tspan><tspan fill="#082f49">tract</tspan>' +
+    '</text>' +
+    '<text x="98" y="82" font-family="Arial, Helvetica, sans-serif" font-size="17" letter-spacing="4" fill="#64748b">UK CAR CHECKS</text>' +
+    '</svg>'
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
+}
+
 function vehicleCheckLogoDataUri() {
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="96" viewBox="0 0 480 96">' +
@@ -454,15 +476,18 @@ async function generateReportHandler(req, res) {
 
   const placeholders = coercePlaceholders(payload)
   const vehicleCheck = isVehicleCheckBrand(payload)
-  placeholders.LOGO_SRC = vehicleCheck
-    ? vehicleCheckLogoDataUri()
-    : await resolveLogoDataUri(cwd)
+  const regXtract = isRegXtractBrand(payload)
+  placeholders.LOGO_SRC = regXtract
+    ? regXtractLogoDataUri()
+    : vehicleCheck
+      ? vehicleCheckLogoDataUri()
+      : await resolveLogoDataUri(cwd)
   placeholders.INSPECTION_BANNER_SRC = await resolveInspectionBannerDataUri(cwd)
 
-  if (vehicleCheck) {
+  if (vehicleCheck || regXtract) {
     rawTemplate = rawTemplate.replace(
       /alt=["']EpicVin Pro["']/gi,
-      'alt="Vehicle Check"'
+      regXtract ? 'alt="RegXtract"' : 'alt="Vehicle Check"'
     )
   }
 
@@ -515,7 +540,7 @@ async function generateReportHandler(req, res) {
 
     const filename = safeFilename(
       placeholders.REGISTRATION,
-      vehicleCheck ? 'VehicleCheck-Report' : 'EpicVin-Pro-Report'
+      regXtract ? 'RegXtract-Report' : vehicleCheck ? 'VehicleCheck-Report' : 'EpicVin-Pro-Report'
     )
     res.setHeader('Content-Type', 'application/pdf')
     res.setHeader(
