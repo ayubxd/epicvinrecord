@@ -2,8 +2,8 @@
 
 var PREMIUM_PRICE_GBP = 25;
 var CARD_PRICE_GBP = PREMIUM_PRICE_GBP;
-/** Freemius payment link for the Premium (£25) report. */
-var FREEMIUS_CHECKOUT_URL = 'https://checkout.freemius.com/product/41026/plan/71533/';
+/** Payoneer payment link for the Premium (£25) report. */
+var FREEMIUS_CHECKOUT_URL = 'https://link.payoneer.com/Token?t=26451552A3084813AD116AE2BFAEFFFF';
 /** Legacy aliases so older cached payment-flow builds still open checkout. */
 var STRIPE_CARD_URL = FREEMIUS_CHECKOUT_URL;
 var PAYPAL_CARD_URL = FREEMIUS_CHECKOUT_URL;
