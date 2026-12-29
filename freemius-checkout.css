@@ -104,3 +104,42 @@ a {
 a:hover {
   color: #544ee0;
 }
+
+/* Compact, cleaner spacing — closer to the Stripe feel */
+h1, h2, h3 {
+  letter-spacing: -0.02em !important;
+  color: #1a1b25 !important;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="password"],
+select {
+  padding: 11px 13px !important;
+  min-height: 44px !important;
+}
+
+input::placeholder {
+  color: #b8bcc4 !important;
+}
+
+label {
+  margin-bottom: 6px !important;
+}
+
+button[type="submit"],
+input[type="submit"] {
+  padding: 14px 20px !important;
+  letter-spacing: 0.01em !important;
+}
+
+@media (max-width: 640px) {
+  body { font-size: 15px !important; }
+  label { font-size: 13px !important; }
+  input[type="text"], input[type="email"], input[type="tel"],
+  input[type="number"], input[type="password"], select {
+    font-size: 16px !important; /* prevents iOS zoom on focus */
+  }
+}
