@@ -116,7 +116,7 @@
       '<label style="display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:13.5px;color:#475569;cursor:pointer">' +
       '<input type="checkbox" id="epicvinpro-terms-checkbox" style="width:18px;height:18px;accent-color:#2563eb;cursor:pointer">' +
       '<span>I have read and agree to the purchase confirmation above.</span></label>' +
-      '<p style="margin:0 0 12px;text-align:center;color:#94a3b8;font-size:11.5px">Payments are securely processed through our payment partner.</p>' +
+      '<p style="margin:0 0 12px;text-align:center;color:#94a3b8;font-size:11.5px">Payments are securely processed through our payment partner <strong style="color:#2563eb;font-weight:700">Hunza</strong>.</p>' +
       '<div id="epicvinpro-checkout-buttons"></div>' +
       '</div>';
 
