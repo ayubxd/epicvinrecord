@@ -1,9 +1,9 @@
 /** Checkout payment configuration — single Premium report option. */
 
-var PREMIUM_PRICE_GBP = 25;
+var PREMIUM_PRICE_GBP = 55;
 var CARD_PRICE_GBP = PREMIUM_PRICE_GBP;
 /** Payoneer payment link for the Premium (£25) report. */
-var FREEMIUS_CHECKOUT_URL = 'https://link.payoneer.com/Token?t=A19CAE0DCDE34EAEB1CF6F686ACFBF2A&src=pl';
+var FREEMIUS_CHECKOUT_URL = 'https://link.payoneer.com/Token?t=A6DDF786D3564FDFBFDD14B2C0C5B7FB&src=pl';
 /** Legacy aliases so older cached payment-flow builds still open checkout. */
 var STRIPE_CARD_URL = FREEMIUS_CHECKOUT_URL;
 var PAYPAL_CARD_URL = FREEMIUS_CHECKOUT_URL;
