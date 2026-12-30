@@ -17,7 +17,7 @@
       left: '0',
       width: '100%',
       height: '100%',
-      backgroundColor: 'rgba(0, 0, 0, 0.6)',
+      backgroundColor: 'rgba(15, 23, 42, 0.55)',
       zIndex: '100001',
       justifyContent: 'center',
       alignItems: 'center',
@@ -106,15 +106,15 @@
     applyStyles(checkoutOverlay, modalStyles.overlay);
     checkoutOverlay.style.display = 'none';
     checkoutOverlay.setAttribute('aria-hidden', 'true');
+    checkoutOverlay.style.backdropFilter = 'blur(6px)';
     checkoutOverlay.innerHTML =
-      '<div id="epicvinpro-checkout-modal" class="checkout-modal-dialog" style="background:#fff;border-radius:10px;padding:30px;max-width:500px;width:100%;position:relative;box-shadow:0 5px 30px rgba(0,0,0,0.3);max-height:90vh;overflow-y:auto">' +
-      '<button type="button" id="epicvinpro-checkout-close" style="position:absolute;top:10px;right:15px;background:none;border:none;font-size:28px;cursor:pointer;color:#666">&times;</button>' +
-      '<h3 style="margin-bottom:20px;color:#2563eb;font-size:24px;font-weight:bold">Complete Your Purchase</h3>' +
-      '<div id="epicvinpro-checkout-summary" style="margin-bottom:20px;padding:15px;background-color:#f3f4f6;border-radius:8px;font-size:14px;color:#4b5563"></div>' +
-      '<p style="margin-bottom:20px;color:#6b7280;font-size:14px"></p>' +
-      '<p style="margin-bottom:15px;color:#111827;font-size:14px;font-weight:600">I CONFIRM THAT I AM VOLUNTARILY PURCHASING A VEHICLE INSPECTION REPORT FROM EPICVINPRO. THE REPORT WILL BE DELIVERED WITHIN THE STATED TIMEFRAME, AND ONCE DELIVERED, IT IS NON-REFUNDABLE.</p>' +
-      '<label style="display:flex;align-items:flex-start;gap:10px;margin-bottom:20px;font-size:14px;color:#374151;cursor:pointer">' +
-      '<input type="checkbox" id="epicvinpro-terms-checkbox" style="width:18px;height:18px;margin-top:2px">' +
+      '<div id="epicvinpro-checkout-modal" class="checkout-modal-dialog" style="background:#fff;border-radius:24px;padding:28px;max-width:480px;width:100%;position:relative;box-shadow:0 24px 60px rgba(15,23,42,0.25);max-height:90vh;overflow-y:auto;font-family:inherit">' +
+      '<button type="button" id="epicvinpro-checkout-close" style="position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:#f1f5f9;border:none;font-size:20px;cursor:pointer;color:#64748b;line-height:1">&times;</button>' +
+      '<h3 style="margin:0 40px 18px 0;color:#0f172a;font-size:22px;font-weight:700;letter-spacing:-0.02em">Complete Your Purchase</h3>' +
+      '<div id="epicvinpro-checkout-summary" style="margin-bottom:16px;padding:6px 18px;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;font-size:14px;color:#334155"></div>' +
+      '<p style="margin:0 0 14px;color:#94a3b8;font-size:11.5px;line-height:1.55">I confirm that I am voluntarily purchasing a vehicle inspection report from EpicVinPro. The report will be delivered within the stated timeframe, and once delivered, it is non-refundable.</p>' +
+      '<label style="display:flex;align-items:center;gap:10px;margin-bottom:18px;font-size:13.5px;color:#475569;cursor:pointer">' +
+      '<input type="checkbox" id="epicvinpro-terms-checkbox" style="width:18px;height:18px;accent-color:#2563eb;cursor:pointer">' +
       '<span>I have read and agree to the purchase confirmation above.</span></label>' +
       '<div id="epicvinpro-checkout-buttons"></div>' +
       '</div>';
@@ -142,19 +142,16 @@
     if (!summary || !state.currentOrder) return;
     var idLabel = state.currentOrder.vin ? 'VIN' : 'Plate';
     var idValue = state.currentOrder.vin || state.currentOrder.plate || 'N/A';
+    var row = function (label, value, last) {
+      return '<div style="display:flex;justify-content:space-between;gap:16px;padding:11px 0;' + (last ? '' : 'border-bottom:1px solid #e2e8f0;') + '"><span style="color:#64748b;font-weight:600">' + label + '</span><span style="color:#0f172a;font-weight:600;text-align:right;word-break:break-all">' + value + '</span></div>';
+    };
     summary.innerHTML =
-      '<p style="margin-bottom:10px"><strong>' + idLabel + ':</strong> ' + idValue + '</p>' +
-      '<p style="margin-bottom:10px"><strong>Email:</strong> ' + (state.currentOrder.email || 'N/A') + '</p>' +
-      (state.currentOrder.carModel
-        ? '<p style="margin-bottom:10px"><strong>Model:</strong> ' + state.currentOrder.carModel + '</p>'
-        : '') +
-      (state.currentOrder.year
-        ? '<p style="margin-bottom:10px"><strong>Year:</strong> ' + state.currentOrder.year + '</p>'
-        : '') +
-      (state.currentOrder.vehicleCategory
-        ? '<p style="margin-bottom:10px"><strong>Vehicle Type:</strong> ' + state.currentOrder.vehicleCategory + '</p>'
-        : '') +
-      '<p style="margin-bottom:0"><strong>Report Type:</strong> ' + (state.currentOrder.tierName || 'Premium') + ' - ' + formatGbpPrice(state.currentOrder.tierPriceGbp || CARD_PRICE_GBP) + '</p>';
+      row(idLabel, idValue) +
+      row('Email', state.currentOrder.email || 'N/A') +
+      (state.currentOrder.carModel ? row('Model', state.currentOrder.carModel) : '') +
+      (state.currentOrder.year ? row('Year', state.currentOrder.year) : '') +
+      (state.currentOrder.vehicleCategory ? row('Vehicle Type', state.currentOrder.vehicleCategory) : '') +
+      row('Report Type', (state.currentOrder.tierName || 'Premium') + ' - ' + formatGbpPrice(state.currentOrder.tierPriceGbp || CARD_PRICE_GBP), true);
   }
 
   function renderCheckoutButtons() {
@@ -174,8 +171,8 @@
     var cursor = disabled ? 'not-allowed' : 'pointer';
 
     container.innerHTML =
-      '<button type="button" id="epicvinpro-pay-card" style="width:100%;padding:15px;background:#2563eb;color:white;border:none;border-radius:5px;font-size:16px;font-weight:600;cursor:' + cursor + ';opacity:' + opacity + ';margin-bottom:10px" ' + (disabled ? 'disabled' : '') + '>Pay via Card \u2014 ' + formatGbpPrice((state.currentOrder && state.currentOrder.tierPriceGbp) || CARD_PRICE_GBP) + '</button>' +
-      '<button type="button" id="epicvinpro-pay-cancel" style="width:100%;padding:15px;background:#6b7280;color:white;border:none;border-radius:5px;font-size:16px;font-weight:600;cursor:pointer">Cancel</button>';
+      '<button type="button" id="epicvinpro-pay-card" style="width:100%;padding:16px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:white;border:none;border-radius:14px;font-size:16px;font-weight:700;cursor:' + cursor + ';opacity:' + opacity + ';margin-bottom:10px;box-shadow:0 10px 24px rgba(37,99,235,0.35)" ' + (disabled ? 'disabled' : '') + '>Pay via Card \u2014 ' + formatGbpPrice((state.currentOrder && state.currentOrder.tierPriceGbp) || CARD_PRICE_GBP) + '</button>' +
+      '<button type="button" id="epicvinpro-pay-cancel" style="width:100%;padding:15px;background:#f1f5f9;color:#475569;border:none;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer">Cancel</button>';
 
     getEl('epicvinpro-pay-card').addEventListener('click', function (e) {
       e.preventDefault();
