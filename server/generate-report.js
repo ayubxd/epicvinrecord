@@ -364,6 +364,31 @@ function isRegXtractBrand(payload) {
   return /^regxtract$/i.test(raw)
 }
 
+function isRegDecodeBrand(payload) {
+  const raw = String(
+    payload.brandName || payload.brand || payload.reportBrand || ''
+  ).trim()
+  return /^regdecode$/i.test(raw)
+}
+
+function regDecodeLogoDataUri() {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="560" height="96" viewBox="0 0 560 96">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#0c4a6e"/><stop offset="1" stop-color="#082f49"/>' +
+    '</linearGradient></defs>' +
+    '<rect x="4" y="10" width="76" height="76" rx="18" fill="url(#g)"/>' +
+    '<path d="M36 28 L22 48 L36 68" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M62 28 L76 48 L62 68" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="49" cy="48" r="6" fill="#ffd500"/>' +
+    '<text x="96" y="56" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="700">' +
+    '<tspan fill="#082f49">Reg</tspan><tspan fill="#0284c7">Decode</tspan>' +
+    '</text>' +
+    '<text x="98" y="82" font-family="Arial, Helvetica, sans-serif" font-size="17" letter-spacing="4" fill="#64748b">UK CAR CHECKS</text>' +
+    '</svg>'
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
+}
+
 function regXtractLogoDataUri() {
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg" width="520" height="96" viewBox="0 0 520 96">' +
@@ -477,17 +502,20 @@ async function generateReportHandler(req, res) {
   const placeholders = coercePlaceholders(payload)
   const vehicleCheck = isVehicleCheckBrand(payload)
   const regXtract = isRegXtractBrand(payload)
-  placeholders.LOGO_SRC = regXtract
-    ? regXtractLogoDataUri()
-    : vehicleCheck
-      ? vehicleCheckLogoDataUri()
-      : await resolveLogoDataUri(cwd)
+  const regDecode = isRegDecodeBrand(payload)
+  placeholders.LOGO_SRC = regDecode
+    ? regDecodeLogoDataUri()
+    : regXtract
+      ? regXtractLogoDataUri()
+      : vehicleCheck
+        ? vehicleCheckLogoDataUri()
+        : await resolveLogoDataUri(cwd)
   placeholders.INSPECTION_BANNER_SRC = await resolveInspectionBannerDataUri(cwd)
 
-  if (vehicleCheck || regXtract) {
+  if (vehicleCheck || regXtract || regDecode) {
     rawTemplate = rawTemplate.replace(
       /alt=["']EpicVin Pro["']/gi,
-      regXtract ? 'alt="RegXtract"' : 'alt="Vehicle Check"'
+      regDecode ? 'alt="RegDecode"' : regXtract ? 'alt="RegXtract"' : 'alt="Vehicle Check"'
     )
   }
 
@@ -540,7 +568,7 @@ async function generateReportHandler(req, res) {
 
     const filename = safeFilename(
       placeholders.REGISTRATION,
-      regXtract ? 'RegXtract-Report' : vehicleCheck ? 'VehicleCheck-Report' : 'EpicVin-Pro-Report'
+      regDecode ? 'RegDecode-Report' : regXtract ? 'RegXtract-Report' : vehicleCheck ? 'VehicleCheck-Report' : 'EpicVin-Pro-Report'
     )
     res.setHeader('Content-Type', 'application/pdf')
     res.setHeader(

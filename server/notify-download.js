@@ -51,6 +51,7 @@ function detailRow(label, value, opts) {
 function buildPdfDownloadEmailHtml(details) {
   const brand = details.brand || 'EpicVin Pro'
   const isRegXtract = brand === 'RegXtract'
+  const isRegDecode = brand === 'RegDecode'
   const email = details.email || '—'
   const vinPlate = details.vinPlate || '—'
   const vehicleModel = details.vehicleModel || '—'
@@ -75,7 +76,7 @@ function buildPdfDownloadEmailHtml(details) {
     logoBlock +
     '</td></tr>' +
     '<tr><td bgcolor="#ffffff" style="background:#ffffff;padding:0 24px 12px;text-align:center;">' +
-    '<div style="font-size:12px;line-height:16px;color:#111111;">' + (isRegXtract ? 'UK Car Checks' : 'Vehicle History Reports &amp; VIN Checks') + '</div>' +
+    '<div style="font-size:12px;line-height:16px;color:#111111;">' + ((isRegXtract || isRegDecode) ? 'UK Car Checks' : 'Vehicle History Reports &amp; VIN Checks') + '</div>' +
     '</td></tr>' +
     '<tr><td height="3" bgcolor="#0084ff" style="background:#0084ff;height:3px;font-size:0;line-height:0;">&nbsp;</td></tr>' +
 
@@ -105,7 +106,7 @@ function buildPdfDownloadEmailHtml(details) {
 
     '<tr><td style="background:#00386c;padding:16px 28px;text-align:center;">' +
     '<div style="font-size:12px;color:#c5daf0;">© ' + escapeHtml(brand) + '</div>' +
-    '<a href="' + (isRegXtract ? 'https://www.regxtract.com' : 'https://epicvinpro.store') + '" style="display:inline-block;margin-top:6px;font-size:12px;color:#ffffff;text-decoration:none;">' + (isRegXtract ? 'regxtract.com' : 'epicvinpro.store') + '</a>' +
+    '<a href="' + (isRegDecode ? 'https://www.regdecode.site' : isRegXtract ? 'https://www.regxtract.com' : 'https://epicvinpro.store') + '" style="display:inline-block;margin-top:6px;font-size:12px;color:#ffffff;text-decoration:none;">' + (isRegDecode ? 'regdecode.site' : isRegXtract ? 'regxtract.com' : 'epicvinpro.store') + '</a>' +
     '</td></tr>' +
 
     '</table>' +
@@ -150,7 +151,8 @@ async function notifyDownloadHandler(req, res) {
     const vehicleType = String(order.vehicleCategory || order.vehicleType || '').trim()
     const customerEmail = String(order.email || '').trim()
     const isRegXtract = /^regxtract$/i.test(String(order.brandName || order.brand || '').trim())
-    const brand = isRegXtract ? 'RegXtract' : 'EpicVin Pro'
+    const isRegDecode = /^regdecode$/i.test(String(order.brandName || order.brand || '').trim())
+    const brand = isRegDecode ? 'RegDecode' : isRegXtract ? 'RegXtract' : 'EpicVin Pro'
     const downloadedAt = now.toLocaleString()
     const downloadedAtIso = now.toISOString()
 
@@ -171,13 +173,13 @@ async function notifyDownloadHandler(req, res) {
     const notifyTo = String(process.env.NOTIFY_EMAIL_TO || DEFAULT_NOTIFY_TO).trim()
     const fromUser = String(process.env.GMAIL_USER || '').trim()
     const transporter = createTransporter()
-    const logoPath = isRegXtract ? null : resolveLogoPath()
+    const logoPath = (isRegXtract || isRegDecode) ? null : resolveLogoPath()
 
     const mail = {
       from: `"${brand}" <${fromUser}>`,
       to: notifyTo,
       replyTo: customerEmail || undefined,
-      subject: (isRegXtract ? 'RegXtract PDF Downloaded — ' : 'PDF Downloaded — ') + vinPlate,
+      subject: (isRegDecode ? 'RegDecode PDF Downloaded — ' : isRegXtract ? 'RegXtract PDF Downloaded — ' : 'PDF Downloaded — ') + vinPlate,
       text: lines.join('\n'),
       html: buildPdfDownloadEmailHtml({
         email: customerEmail,
